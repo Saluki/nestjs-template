@@ -1,25 +1,34 @@
 import { Injectable } from '@nestjs/common';
 
-import { PrismaService } from '../../common';
-import { PassengerData, PassengerInput } from '../model';
+import { PrismaService } from '../../prisma/service';
+import {
+    PassengerInput,
+    PassengerResponse,
+    PassengersListResponse,
+} from '../model';
 
 @Injectable()
 export class PassengerService {
-
-    public constructor(
-        private readonly prismaService: PrismaService
-    ) { }
+    public constructor(private readonly prismaService: PrismaService) {}
 
     /**
      * Find all passengers in the database
      *
      * @returns A passenger list
      */
-    public async find(): Promise<PassengerData[]> {
+    public async find(): Promise<PassengersListResponse> {
+        const passengers = await this.prismaService.passenger.findMany({
+            select: {
+                id: true,
+                createdAt: true,
+                updatedAt: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+            },
+        });
 
-        const passengers = await this.prismaService.passenger.findMany({});
-
-        return passengers.map(passenger => new PassengerData(passenger));
+        return new PassengersListResponse(passengers);
     }
 
     /**
@@ -28,13 +37,19 @@ export class PassengerService {
      * @param data Passenger details
      * @returns A passenger created in the database
      */
-    public async create(data: PassengerInput): Promise<PassengerData> {
-
+    public async create(data: PassengerInput): Promise<PassengerResponse> {
         const passenger = await this.prismaService.passenger.create({
-            data
+            data,
+            select: {
+                id: true,
+                createdAt: true,
+                updatedAt: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+            },
         });
 
-        return new PassengerData(passenger);
+        return new PassengerResponse(passenger);
     }
-
 }
