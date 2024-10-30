@@ -1,7 +1,11 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+    ForbiddenException,
+    HttpException,
+    HttpStatus,
+    Injectable,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon from 'argon2';
-import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/service';
 import { AuthDto } from '../model';
 import { Tokens } from '../types';
@@ -14,88 +18,99 @@ export class AuthService {
     ) {}
 
     public async signupLocal(dto: AuthDto): Promise<Tokens> {
-        const hash = await this.hashData(dto.password);
+        try {
+            const hash = await this.hashData(dto.password);
 
-        const newUser = this.prisma.user.create({
-            data: {
-                email: dto.email,
-                hash,
-            },
-        });
+            const newUser = await this.prisma.user.create({
+                data: {
+                    email: dto.email,
+                    hash,
+                },
+            });
 
-        const tokens = await this.getTokens(
-            (
-                await newUser
-            ).id,
-            (
-                await newUser
-            ).email
-        );
+            const tokens = await this.getTokens(newUser.id, newUser.email);
 
-        await this.updateRtHash((await newUser).id, tokens.refreshToken);
+            await this.updateRtHash(newUser.id, tokens.refreshToken);
 
-        return tokens;
+            return tokens;
+        } catch (error) {
+            throw new HttpException('Signup failed', HttpStatus.BAD_REQUEST);
+        }
     }
 
     public async signinLocal(dto: AuthDto): Promise<Tokens> {
-        const user = await this.prisma.user.findUnique({
-            where: {
-                email: dto.email,
-            },
-        });
+        try {
+            const user = await this.prisma.user.findUnique({
+                where: {
+                    email: dto.email,
+                },
+            });
 
-        if (!user) throw new ForbiddenException('Access Denied');
+            if (!user) throw new ForbiddenException('Access Denied');
 
-        const passwordMatches = await argon.verify(user.hash, dto.password);
-        if (!passwordMatches) {
-            throw new ForbiddenException('Access Denied');
+            const passwordMatches = await argon.verify(user.hash, dto.password);
+
+            if (!passwordMatches) {
+                throw new ForbiddenException('Access Denied');
+            }
+
+            const tokens = await this.getTokens(user.id, user.email);
+            await this.updateRtHash(user.id, tokens.refreshToken);
+
+            return tokens;
+        } catch (error) {
+            throw new ForbiddenException('Signin failed');
         }
-
-        const tokens = await this.getTokens(user.id, user.email);
-        await this.updateRtHash(user.id, tokens.refreshToken);
-
-        return tokens;
     }
 
     public async logout(userId: string): Promise<boolean> {
-        await this.prisma.user.updateMany({
-            where: {
-                id: userId,
-                hashedRt: {
-                    not: null,
+        try {
+            await this.prisma.user.updateMany({
+                where: {
+                    id: userId,
+                    hashedRt: {
+                        not: null,
+                    },
                 },
-            },
-            data: {
-                hashedRt: null,
-            },
-        });
-        return true;
+                data: {
+                    hashedRt: null,
+                },
+            });
+
+            return true;
+        } catch (error) {
+            throw new HttpException('Logout failed', HttpStatus.BAD_REQUEST);
+        }
     }
 
     public async refreshTokens(userId: string, rt: string): Promise<Tokens> {
-        const user = await this.prisma.user.findUnique({
-            where: {
-                id: userId,
-            },
-        });
-        if (!user || !user.hashedRt) {
-            throw new ForbiddenException('Access Denied');
+        try {
+            const user = await this.prisma.user.findUnique({
+                where: {
+                    id: userId,
+                },
+            });
+            if (!user || !user.hashedRt) {
+                throw new ForbiddenException('Access Denied');
+            }
+
+            const rtMatches = await argon.verify(user.hashedRt, rt);
+            if (!rtMatches) {
+                throw new ForbiddenException('Access Denied');
+            }
+
+            const tokens = await this.getTokens(user.id, user.email);
+
+            await this.updateRtHash(user.id, tokens.refreshToken);
+
+            return tokens;
+        } catch (error) {
+            throw new ForbiddenException('Refresh tokens failed');
         }
-
-        const rtMatches = await argon.verify(user.hashedRt, rt);
-        if (!rtMatches) {
-            throw new ForbiddenException('Access Denied');
-        }
-
-        const tokens = await this.getTokens(user.id, user.email);
-
-        await this.updateRtHash(user.id, tokens.refreshToken);
-
-        return tokens;
     }
 
     public async hashData(data: string): Promise<string> {
-        return bcrypt.hash(data, 10);
+        return argon.hash(data);
     }
 
     public async getTokens(userId: string, email: string): Promise<Tokens> {

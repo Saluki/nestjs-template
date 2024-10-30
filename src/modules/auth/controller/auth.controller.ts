@@ -40,7 +40,7 @@ export class AuthController {
 
             return tokens;
         } catch (error) {
-            throw new HttpException('Signup failed', HttpStatus.BAD_REQUEST);
+            throw new HttpException('Signin failed', HttpStatus.BAD_REQUEST);
         }
     }
 
