@@ -7,7 +7,7 @@ import {
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 import { ApplicationModule } from './modules/app.module';
-import { CommonModule, LogInterceptor } from './modules/common';
+import { CommonModule, LogInterceptor } from './modules/common/index';
 
 /**
  * These are API defaults that can be changed using environment variables,
@@ -58,7 +58,13 @@ async function bootstrap(): Promise<void> {
         new FastifyAdapter()
     );
 
-    app.useGlobalPipes(new ValidationPipe());
+    app.useGlobalPipes(
+        new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true,
+        })
+    );
 
     // @todo Enable Helmet for better API security headers
 
@@ -72,6 +78,7 @@ async function bootstrap(): Promise<void> {
     app.useGlobalInterceptors(logInterceptor);
 
     await app.listen(process.env.API_PORT || API_DEFAULT_PORT);
+    console.log('HTTP server is running on http://localhost:3000');
 }
 
 /**
