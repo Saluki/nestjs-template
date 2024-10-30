@@ -20,7 +20,7 @@ export class PrismaService
         await this.$connect();
     }
 
-    public async OnModuleDestroy() {
+    public async onModuleDestroy() {
         await this.$disconnect();
     }
 }

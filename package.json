@@ -1,7 +1,6 @@
 {
   "name": "nest-template",
   "version": "0.1.0",
-  "type": "module",
   "description": "NestJS API project template crafted for Docker environments",
   "author": "Saluki",
   "license": "MIT",

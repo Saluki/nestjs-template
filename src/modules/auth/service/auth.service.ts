@@ -2,7 +2,7 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon from 'argon2';
 import * as bcrypt from 'bcrypt';
-import { PrismaService } from 'src/modules/prisma/service/index';
+import { PrismaService } from '../../prisma/service';
 import { AuthDto } from '../model';
 import { Tokens } from '../types';
 

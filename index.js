@@ -1,2 +1,2 @@
-import 'ts-node/register';
-import './src/server';
+require('ts-node/register');
+require('./src/server');

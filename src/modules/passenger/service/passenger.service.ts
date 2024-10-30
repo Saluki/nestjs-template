@@ -1,14 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
-import { PrismaService } from '../../common';
-import { PassengerInput,PassengerResponse, PassengersListResponse } from '../model';
+import { PrismaService } from '../../prisma/service';
+import {
+    PassengerInput,
+    PassengerResponse,
+    PassengersListResponse,
+} from '../model';
 
 @Injectable()
 export class PassengerService {
-
-    public constructor(
-        private readonly prismaService: PrismaService
-    ) { }
+    public constructor(private readonly prismaService: PrismaService) {}
 
     /**
      * Find all passengers in the database
@@ -23,8 +24,8 @@ export class PassengerService {
                 updatedAt: true,
                 firstName: true,
                 lastName: true,
-                email: true
-            }
+                email: true,
+            },
         });
 
         return new PassengersListResponse(passengers);
@@ -46,10 +47,9 @@ export class PassengerService {
                 firstName: true,
                 lastName: true,
                 email: true,
-            }
+            },
         });
 
         return new PassengerResponse(passenger);
     }
-
 }

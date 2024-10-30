@@ -7,12 +7,9 @@ import {
     Post,
     UseGuards,
 } from '@nestjs/common';
-import {
-    getCurrentUserId,
-    PUBLIC as Public,
-} from 'src/modules/common/decorators';
-import { getCurrentUser } from 'src/modules/common/decorators/get-current-user.decorator';
-import { RtGuard } from 'src/modules/common/guards';
+import { getCurrentUserId, PUBLIC as Public } from '../../common/decorators';
+import { getCurrentUser } from '../../common/decorators';
+import { RtGuard } from '../../common/guards';
 import { AuthDto } from '../model';
 import { AuthService } from '../service';
 import { Tokens } from '../types';
