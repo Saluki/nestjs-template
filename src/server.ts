@@ -3,13 +3,14 @@ import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
-import { ApplicationModule } from './modules/app.module';
-import { CommonModule, LogInterceptor } from './modules/common';
+import { ApplicationModule } from './modules/app.module.js';
+import { CommonModule, LogInterceptor } from './modules/common/index.js';
 
 /**
  * These are API defaults that can be changed using environment variables,
  * it is not required to change them (see the `.env.example` file)
  */
+const API_DEFAULT_HOST = '127.0.0.1';
 const API_DEFAULT_PORT = 3000;
 const API_DEFAULT_PREFIX = '/api/v1/';
 
@@ -68,7 +69,10 @@ async function bootstrap(): Promise<void> {
     const logInterceptor = app.select(CommonModule).get(LogInterceptor);
     app.useGlobalInterceptors(logInterceptor);
 
-    await app.listen(process.env.API_PORT || API_DEFAULT_PORT);
+    // Close the database connections when the process receives a stop signal
+    app.enableShutdownHooks();
+
+    await app.listen(process.env.API_PORT || API_DEFAULT_PORT, process.env.API_HOST || API_DEFAULT_HOST);
 }
 
 /**
@@ -79,7 +83,7 @@ async function bootstrap(): Promise<void> {
  * @todo It is often advised to enhance the code below with an exception-catching
  *       service for better error handling in production environments.
  */
-bootstrap().catch(err => {
+bootstrap().catch((err: unknown) => {
 
     // eslint-disable-next-line no-console
     console.error(err);

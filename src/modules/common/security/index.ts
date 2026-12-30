@@ -1,3 +1,3 @@
-export { RestrictedGuard } from './restricted.guard';
-export { GuestGuard } from './guest.guard';
-export * from './security-utils';
+export { RestrictedGuard } from './restricted.guard.js';
+export { GuestGuard } from './guest.guard.js';
+export * from './security-utils.js';

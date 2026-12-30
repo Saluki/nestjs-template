@@ -1,13 +1,14 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable import/no-extraneous-dependencies */
-
-import { HttpStatus, INestApplication } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
+import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
-import * as jwt from 'jsonwebtoken';
-import * as request from 'supertest';
+import jwt from 'jsonwebtoken';
+import { randomUUID } from 'node:crypto';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { App } from 'supertest/types';
-import { ApplicationModule } from '../../app.module';
+import { ApplicationModule } from '../../app.module.js';
+import { PrismaService } from '../../common/index.js';
+import { PassengerData } from '../model/index.js';
 
 /**
  * Passenger API end-to-end tests
@@ -18,7 +19,11 @@ import { ApplicationModule } from '../../app.module';
  */
 describe('Passenger API', () => {
 
-    let app: INestApplication;
+    let app: NestFastifyApplication;
+    let prisma: PrismaService;
+
+    // Unique name, such that the tests only remove the records they created
+    const firstName = `John-${randomUUID()}`;
 
     beforeAll(async () => {
 
@@ -27,22 +32,25 @@ describe('Passenger API', () => {
         })
         .compile();
 
-        app = module.createNestApplication();
+        app = module.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
         await app.init();
+        await app.getHttpAdapter().getInstance().ready();
+
+        prisma = app.get(PrismaService);
     });
 
-    afterAll(async () =>
-        app.close()
-    );
+    afterAll(async () => {
+        await prisma.passenger.deleteMany({ where: { firstName } });
+        await app.close();
+    });
 
-    it('Should return empty passenger list', async () =>
+    it('Should return passenger list', async () =>
 
-        request(app.getHttpServer() as App)
+        request(app.getHttpServer())
             .get('/passengers')
             .expect(HttpStatus.OK)
             .then(response => {
                 expect(response.body).toBeInstanceOf(Array);
-                expect(response.body.length).toEqual(0);
             })
     );
 
@@ -53,17 +61,18 @@ describe('Passenger API', () => {
             issuer: `${process.env.JWT_ISSUER}`
         });
 
-        return request(app.getHttpServer() as App)
+        return request(app.getHttpServer())
             .post('/passengers')
             .set('Authorization', `Bearer ${token}`)
             .send({
-                firstName: 'John',
+                firstName,
                 lastName: 'Doe'
             })
             .expect(HttpStatus.CREATED)
             .then(response => {
-                expect(response.body.firstName).toEqual('John');
-                expect(response.body.lastName).toEqual('Doe');
+                const passenger = response.body as PassengerData;
+                expect(passenger.firstName).toEqual(firstName);
+                expect(passenger.lastName).toEqual('Doe');
             });
     });
 

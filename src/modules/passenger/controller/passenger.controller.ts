@@ -1,12 +1,12 @@
 import { Body, Controller, Get, HttpStatus, Inject, Post, PreconditionFailedException, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
-import { Config, LoggerService, RestrictedGuard } from '../../common';
-import { Service } from '../../tokens';
+import { type Config, LoggerService, RestrictedGuard } from '../../common/index.js';
+import { Service } from '../../tokens.js';
 
-import { PassengerPipe } from '../flow';
-import { PassengerData, PassengerInput } from '../model';
-import { PassengerService } from '../service';
+import { PassengerPipe } from '../flow/index.js';
+import { PassengerData, PassengerInput } from '../model/index.js';
+import { PassengerService } from '../service/index.js';
 
 @Controller('passengers')
 @ApiTags('passenger')

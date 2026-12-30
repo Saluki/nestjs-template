@@ -1,1 +1,1 @@
-export { PassengerService } from './passenger.service';
+export { PassengerService } from './passenger.service.js';

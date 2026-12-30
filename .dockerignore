@@ -7,6 +7,7 @@
 dist
 node_modules
 coverage
+src/generated
 
 # Environment (contains sensitive data)
 .env
@@ -15,5 +16,5 @@ coverage
 .editorconfig
 Dockerfile
 README.md
-.eslintrc.js
-nodemon.json
+eslint.config.mjs
+vitest.config.ts

@@ -1,7 +1,7 @@
-import * as Joi from 'joi';
+import Joi from 'joi';
 
-import { JoiValidationPipe } from '../../common';
-import { PassengerData, PassengerInput } from '../model';
+import { JoiValidationPipe } from '../../common/index.js';
+import { PassengerData, PassengerInput } from '../model/index.js';
 
 export class PassengerPipe extends JoiValidationPipe {
 

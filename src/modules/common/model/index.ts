@@ -1,1 +1,1 @@
-export { Config } from './config';
+export type { Config } from './config.js';

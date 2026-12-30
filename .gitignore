@@ -20,5 +20,8 @@ npm-debug.log
 # dist
 /dist
 
+# generated Prisma client
+/src/generated
+
 # environment
 .env

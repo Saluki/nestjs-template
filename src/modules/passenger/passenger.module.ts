@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 
-import { CommonModule } from '../common';
-import { PassengerController } from './controller';
-import { PassengerService } from './service';
+import { CommonModule } from '../common/index.js';
+import { PassengerController } from './controller/index.js';
+import { PassengerService } from './service/index.js';
 
 @Module({
     imports: [

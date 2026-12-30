@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TerminusModule } from '@nestjs/terminus';
 
-import { HealthController } from './controller';
-import { LogInterceptor } from './flow';
-import { configProvider, LoggerService, PrismaService } from './provider';
+import { HealthController } from './controller/index.js';
+import { LogInterceptor } from './flow/index.js';
+import { configProvider, LoggerService, PrismaService } from './provider/index.js';
 
 @Module({
     imports: [

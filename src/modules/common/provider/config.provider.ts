@@ -1,7 +1,7 @@
-import * as Joi from 'joi';
+import Joi from 'joi';
 
-import { Service } from '../../tokens';
-import { Config } from '../model';
+import { Service } from '../../tokens.js';
+import type { Config } from '../model/index.js';
 
 export const configProvider = {
 
@@ -16,6 +16,7 @@ export const configProvider = {
             JWT_SECRET: Joi.string().required(),
             JWT_ISSUER: Joi.string().required(),
             HEALTH_TOKEN: Joi.string().required(),
+            DATABASE_URL: Joi.string().required(),
             PASSENGERS_ALLOWED: Joi.string().valid('yes', 'no').required()
         });
 

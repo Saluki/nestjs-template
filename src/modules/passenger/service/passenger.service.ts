@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { PrismaService } from '../../common';
-import { PassengerData, PassengerInput } from '../model';
+import { PrismaService } from '../../common/index.js';
+import { PassengerData, PassengerInput } from '../model/index.js';
 
 @Injectable()
 export class PassengerService {

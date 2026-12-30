@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
-import { CommonModule } from './common';
-import { PassengerModule } from './passenger/passenger.module';
+import { CommonModule } from './common/index.js';
+import { PassengerModule } from './passenger/passenger.module.js';
 
 @Module({
     imports: [

@@ -1,9 +1,9 @@
 import { CallHandler, ExecutionContext, HttpStatus, Injectable, NestInterceptor } from '@nestjs/common';
-import { FastifyRequest, FastifyReply } from 'fastify';
+import type { FastifyRequest, FastifyReply } from 'fastify';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
-import { LoggerService } from '../provider';
+import { LoggerService } from '../provider/index.js';
 
 @Injectable()
 export class LogInterceptor implements NestInterceptor {
@@ -28,7 +28,7 @@ export class LogInterceptor implements NestInterceptor {
                 // See https://docs.trafficserver.apache.org/en/6.1.x/admin-guide/monitoring/logging/log-formats.en.html
                 const status = this.hasStatus(err) ? err.status : 'XXX';
                 this.logger.error(`${this.getTimeDelta(startTime)}ms ${request.ip} ${status} ${request.method} ${this.getUrl(request)}`);
-                return throwError(err);
+                return throwError(() => err);
             })
         );
     }

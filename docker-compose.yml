@@ -1,21 +1,18 @@
 # THIS DOCKERFILE IS INTENDED FOR DEVELOPMENT ENVIRONMENTS
 # DO NOT USE THIS FOR PRODUCTION USAGES.
 
-version: '3'
-
 services:
   postgresql:
-    image: docker.io/bitnami/postgresql:16
+    image: docker.io/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     ports:
       - '5432:5432'
     volumes:
-      - 'postgresql_data:/bitnami/postgresql'
+      - 'postgres_data:/var/lib/postgresql'
     environment:
-      - ALLOW_EMPTY_PASSWORD=yes
-      - POSTGRESQL_DATABASE=nestjs
-      - POSTGRESQL_USERNAME=nestjs
-      - POSTGRESQL_PASSWORD=password
+      - POSTGRES_DB=nestjs
+      - POSTGRES_USER=nestjs
+      - POSTGRES_PASSWORD=password
 
 volumes:
-  postgresql_data:
+  postgres_data:
     driver: local

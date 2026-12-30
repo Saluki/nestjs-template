@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Passenger } from '@prisma/client';
+
+import type { Passenger } from '../../../generated/prisma/client.js';
 
 export class PassengerData {
 

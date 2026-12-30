@@ -1,9 +1,10 @@
-import { FastifyRequest } from 'fastify';
-import * as jwt from 'jsonwebtoken';
+import type { FastifyRequest } from 'fastify';
+import jwt from 'jsonwebtoken';
 
-import { Role } from '../../tokens';
+import { Role } from '../../tokens.js';
+import type { Config } from '../model/index.js';
 
-export function extractTokenPayload(request: FastifyRequest): { role: Role } | null {
+export function extractTokenPayload(request: FastifyRequest, config: Config): { role: Role } | null {
 
     const header = request.headers.authorization;
     if (!header || !header.startsWith('Bearer ')) {
@@ -17,10 +18,9 @@ export function extractTokenPayload(request: FastifyRequest): { role: Role } | n
 
     try {
 
-        const env = process.env;
-        const payload = jwt.verify(tokenChunk, `${env.JWT_SECRET}`, {
+        const payload = jwt.verify(tokenChunk, config.JWT_SECRET, {
             algorithms: ['HS256'],
-            issuer: env.JWT_ISSUER
+            issuer: config.JWT_ISSUER
         });
 
         if (typeof payload === 'string') {
@@ -30,7 +30,7 @@ export function extractTokenPayload(request: FastifyRequest): { role: Role } | n
         return payload as { role: Role };
 
     }
-    catch (err) {
+    catch {
         return null;
     }
 }

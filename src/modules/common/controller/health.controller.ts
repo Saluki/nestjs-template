@@ -1,8 +1,8 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { HealthCheckService, PrismaHealthIndicator } from '@nestjs/terminus';
 
-import { PrismaService } from '../provider';
-import { HealthGuard } from '../security/health.guard';
+import { PrismaService } from '../provider/index.js';
+import { HealthGuard } from '../security/health.guard.js';
 
 @Controller('health')
 export class HealthController {

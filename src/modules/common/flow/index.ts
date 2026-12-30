@@ -1,2 +1,2 @@
-export { LogInterceptor } from './log.interceptor';
-export { JoiValidationPipe } from './joi-validation.pipe';
+export { LogInterceptor } from './log.interceptor.js';
+export { JoiValidationPipe } from './joi-validation.pipe.js';

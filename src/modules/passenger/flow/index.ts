@@ -1,1 +1,1 @@
-export { PassengerPipe } from './passenger.pipe';
+export { PassengerPipe } from './passenger.pipe.js';
